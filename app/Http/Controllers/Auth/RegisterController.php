@@ -68,7 +68,13 @@ class RegisterController extends Controller
     {
         
         $file = $request->file('image');
-        $ext = $file->getClientOriginalExtension();
+        if (!$file || !$file->isValid()) {
+            abort(422);
+        }
+        $ext = strtolower($file->getClientOriginalExtension());
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true) || @getimagesize($file->getRealPath()) === false) {
+            abort(422);
+        }
         $fileName = time() . '.' . $ext;
         $file->move('uploads/image', $fileName);
 
